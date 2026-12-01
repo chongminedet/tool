@@ -1,0 +1,4 @@
+url: https://miva.edu.ng/school-of-management-and-social-sciences/
+title: School of Management and Social Sciences - Miva Open University
+fetched: 2026-11-24T14:27:10.969Z
+content_hash: 606fea88d5ea32df9c5844b20476d966602cc0dcd7f4706f6ea3def0d6fe4115

@@ -1,0 +1,4 @@
+url: https://exam-portal.miva.university/_next/static/chunks/app/layout-523b448d44ffc06c.js
+fetched: 2026-11-24T16:55:25.862Z
+content_hash: 6368c8bb90fb9fe92241284565e430f7ce45aa857db3692b402666ea6e948c0c
+redacted_fields: forgotPassword, resetPassword

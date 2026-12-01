@@ -1,0 +1,4 @@
+url: https://miva.edu.ng/school-of-computing/
+title: School of Computing - Miva Open University
+fetched: 2026-11-24T14:27:07.601Z
+content_hash: 030e3b1807c42c8ad9e31a00d1559e97bb18bb572eecb8fd98762546572b7db3

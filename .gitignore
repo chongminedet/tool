@@ -1,0 +1,49 @@
+# Secrets and local configuration — never commit.
+.env
+auth.json
+
+# V2 local data root: SQLite session store, LanceDB vectors and the transient
+# Playwright storageState written by `npm run login` (cookies + JWT live here).
+.data
+
+# Build output and dependencies.
+dist
+node_modules
+
+# Nightly snapshots (M2) and runtime files written by login-once.
+snapshots
+user-agent.txt
+dashboard-url.txt
+
+# M5 pending ticket state (token hash only) and cross-process account lock.
+pending-ticket.json
+school-account.lock
+
+# M6 scheduled-run logs (secret-free but runtime artifacts).
+logs
+
+# M7 chat box runtime state (session id, not a secret).
+chat/.session-id
+
+# Local embedding model cache (M3, EMBEDDING_CACHE_DIR).
+cache
+
+# Captured post-login dashboard HTML contains the student's personal data,
+# and captured LMS HTML contains live sesskey values — never commit either.
+fixtures/portal
+fixtures/lms
+
+# Captured SIS/exam-portal responses contain real PII (student name, email,
+# phone, matric number, UUIDs) and live session data. Verified 2026-12-01:
+# api-student-get.json, api-enrolled-courses-v2.json and api-dashboard.json
+# carry that data. Never commit any captured SIS response or decoded body.
+fixtures/sis/api-*.json
+fixtures/sis/api-*.txt
+
+# Chat box runtime log and rotated session-id backups (runtime artifacts).
+chat-box.log
+chat/.session-id.old-*
+
+# One-off dev timing probe and collected course-link dump (student data).
+__timing.mts
+course-links.md

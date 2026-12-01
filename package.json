@@ -1,0 +1,58 @@
+{
+  "name": "school-help",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "School help agent for MIVA Open University — M1: one-time headed login + authenticated fetch reads.",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "chat": "tsx src/chat/server.ts --open",
+    "chat:bridge": "tsx src/chat/server.ts",
+    "build": "tsc",
+    "login": "tsx src/auth/login-once.ts",
+    "m1:prove": "tsx src/auth/read.ts --prove",
+    "video-progress": "tsx src/tools/get-video-progress.ts",
+    "courses": "tsx src/tools/get-course-list.ts",
+    "course-content": "tsx src/tools/get-course-content.ts",
+    "scrape": "tsx src/tools/scrape-page.ts",
+    "download": "tsx src/tools/download-material.ts",
+    "mark-complete": "tsx src/tools/mark-activity-complete.ts",
+    "exams": "tsx src/tools/get-exam-schedule.ts",
+    "exam-qr": "tsx src/tools/get-exam-qr.ts",
+    "tickets": "tsx src/tools/get-ticket-history.ts",
+    "ticket-prepare": "tsx src/tools/prepare-ticket.ts",
+    "ticket-submit": "tsx src/tools/submit-ticket.ts",
+    "snapshot": "tsx scripts/m6-snapshot.ts",
+    "canary": "tsx src/canary.ts",
+    "canary:selftest": "tsx scripts/m6-canary-selftest.ts",
+    "mcp:smoke": "tsx scripts/mcp-smoke.ts",
+    "mcp:server": "tsx src/mcp/server.ts",
+    "lock:selftest": "tsx scripts/lock-selftest.ts",
+    "data:setup": "tsx scripts/data-setup.ts",
+    "kb:setup": "tsx scripts/data-setup.ts",
+    "kb:crawl": "tsx src/kb/crawl.ts",
+    "kb:index": "tsx src/kb/index.ts",
+    "kb:ask": "tsx src/kb/ask.ts",
+    "check:m1": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-m1.ps1",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "4.3.2",
+    "@lancedb/lancedb": "^0.41.0",
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@opencode/client": "2.4.1",
+    "better-sqlite3": "^13.2.0",
+    "cheerio": "1.2.0",
+    "playwright": "1.65.1",
+    "turndown": "^7.2.4"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/node": "24.19.2",
+    "@types/turndown": "^5.0.6",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2"
+  }
+}

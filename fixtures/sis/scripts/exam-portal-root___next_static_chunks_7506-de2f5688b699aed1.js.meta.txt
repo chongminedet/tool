@@ -1,0 +1,4 @@
+url: https://exam-portal.miva.university/_next/static/chunks/7506-de2f5688b699aed1.js
+fetched: 2026-11-24T16:55:18.552Z
+content_hash: 1055008e370de240a36c8d9b4dac5ca26e8280c59757627c8f6f062306834116
+redacted_fields: Authorization, REFRESH_TOKEN, access_token

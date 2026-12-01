@@ -1,0 +1,4 @@
+url: https://sis.miva.university/_next/static/chunks/3c78icgh2y7xc.js
+fetched: 2026-11-24T16:33:50.842Z
+content_hash: 0c9baa24f63a9340c123b970d46923826ea4ce40ceef31ab42bb8e4b5fda6c06
+redacted_fields: none

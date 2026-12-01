@@ -1,0 +1,4 @@
+url: https://sis.miva.university/
+fetched: 2026-11-24T16:15:53.987Z
+content_hash: 7d2ce166b34df72416238b46533bda5bd62d112e0aef965c3b4f3f09f847e401
+redacted_fields: none

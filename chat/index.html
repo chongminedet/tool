@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>MIVA Help</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="app">
+    <section class="chat-card" aria-label="School help chat">
+      <header class="top">
+        <a class="brand" href="/" aria-label="Help home">
+          <span class="brand-mark">!Help</span>
+          <span class="brand-tagline">get access to your whole school platform and get help from within a chat box.</span>
+        </a>
+      </header>
+
+      <main id="messages" class="messages" aria-live="polite" aria-relevant="additions text"></main>
+
+      <footer class="composer">
+        <form id="sendForm">
+          <label class="sr-only" for="input">Your question</label>
+          <input id="input" type="text" autocomplete="off"
+                 placeholder="Input your question ....." aria-label="Your question">
+        </form>
+      </footer>
+    </section>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

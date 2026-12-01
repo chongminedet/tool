@@ -1,0 +1,26 @@
+{
+  "created": "11/24/2026, 10:20:16 PM",
+  "note": "NON-secret fingerprint: selector names and counts only, never HTML. Created from live values on first canary run. MANUAL UPDATE: after an intended site or study-progress change (for example completion counts moving), delete this file and re-run npm run canary to re-baseline, or edit the counts by hand. FINGERPRINTS_FILE overrides this path.",
+  "pages": {
+    "dashboard": {
+      "url": "https://lms.miva.university/my/courses.php",
+      "selectors": {
+        "a[href*='course/view.php']": 10,
+        "a[href*='login/logout.php']": 2
+      }
+    },
+    "course": {
+      "url": "https://lms.miva.university/course/view.php",
+      "courseId": "333",
+      "selectors": {
+        "li.activity": 131,
+        ".instancename": 131,
+        ".activity-completion-indicator.complete_icon": 7,
+        "button[data-action='toggle-manual-completion']": 23,
+        "[data-region='completionrequirements'] button[data-for='dropdowndialog_button']": 85,
+        "a[href*='login/logout.php']": 2,
+        ".page-header-headings": 2
+      }
+    }
+  }
+}

@@ -1,0 +1,4 @@
+url: https://miva.edu.ng/direct-entry/
+title: Direct Entry - Miva Open University
+fetched: 2026-11-24T14:26:42.868Z
+content_hash: ef7c6a6978a72ee836c940990d0d68f216296b2af928770380ac884ed0d33e30

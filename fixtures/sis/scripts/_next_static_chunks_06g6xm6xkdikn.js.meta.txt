@@ -1,0 +1,4 @@
+url: https://sis.miva.university/_next/static/chunks/06g6xm6xkdikn.js
+fetched: 2026-11-24T18:38:34.413Z
+content_hash: 4d4c2518317e139965cac5c98028b09ac13a0ab298e4f36269e8b74b702ec505
+redacted_fields: REFRESH_TOKEN, access_token, refresh_token, token

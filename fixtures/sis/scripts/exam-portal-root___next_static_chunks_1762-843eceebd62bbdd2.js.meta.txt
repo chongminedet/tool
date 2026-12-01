@@ -1,0 +1,4 @@
+url: https://exam-portal.miva.university/_next/static/chunks/1762-843eceebd62bbdd2.js
+fetched: 2026-11-24T16:54:20.769Z
+content_hash: bc2c87d6b080d7f4bfd3cfd892f6cd4e96752ff8253bceb81dc731fce4f7791b
+redacted_fields: none

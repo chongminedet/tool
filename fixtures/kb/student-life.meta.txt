@@ -1,0 +1,4 @@
+url: https://miva.edu.ng/student-life/
+title: Student Life - Miva Open University
+fetched: 2026-11-24T14:26:53.792Z
+content_hash: ffcf43b3066d6880a362ef1e5829a9be238c73409ea3c74665a06125ecb63540

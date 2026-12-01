@@ -1,0 +1,4 @@
+url: https://sis.miva.university/_next/static/chunks/1w4227c4wemiu.js
+fetched: 2026-11-24T16:33:53.437Z
+content_hash: 81c53772b60ed02d50542e573baf51b228d1b2096900b25ef7900c5c614f9af7
+redacted_fields: password

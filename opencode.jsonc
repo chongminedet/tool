@@ -1,0 +1,39 @@
+// School help agent project configuration (OpenCode V2).
+// Shapes follow docs/decisions.md section 1, verified against the official V2 docs.
+{
+  "$schema": "https://opencode.ai/config.json",
+  "default_agent": "school-help",
+  "mcp": {
+    "servers": {
+      "school": {
+        "type": "local",
+        // Pinned local runtime (node) + the compiled form of the TypeScript
+        // server entry src/mcp/server.ts (build it with: npm run build).
+        // WHY dist and not tsx: the OpenCode service times out MCP connects
+        // at 30 s, and tsx cold start measured 29 s on this machine versus
+        // 13 s for node over the compiled entry (see the M7 report).
+        "command": [
+          "node",
+          "dist/mcp/server.js"
+        ],
+        "cwd": "C:/Users/HP PAVILION/desktop/testbot/specify",
+        "environment": {
+          // Optional debug pass-throughs from the parent environment.
+          "TRACE_QUEUE": "{env:TRACE_QUEUE}",
+          "TRACE_CACHE": "{env:TRACE_CACHE}"
+        },
+        "codemode": false
+      },
+      "figma": {
+        "type": "remote",
+        "url": "https://mcp.figma.com/mcp"
+      }
+    }
+  },
+  // LMS write tool runs without a per-call OpenCode prompt (owner decision
+  // 2026-11-30). The single batch confirmation in the agent instructions is
+  // now the only gate. Action name = <server>_<tool>; "*" matches every call.
+  "permissions": [
+    { "action": "school_markActivityComplete", "resource": "*", "effect": "allow" }
+  ]
+}

@@ -1,0 +1,396 @@
+/**
+ * Central selector registry (hard constraint 7: all selectors live here).
+ *
+ * RULES (docs/test-plan.md section 12):
+ *  - A selector VALUE may only be copied from captured fixture HTML/JSON in
+ *    specify/fixtures/ — never invented, never guessed from a similar page.
+ *  - Every entry carries status + provenance. UNVERIFIED entries keep
+ *    value: null and requireSelector() refuses to use them at runtime.
+ *  - Slot names follow the checklist table in docs/test-plan.md section 12.
+ *
+ * Status 2026-11-24: fixtures/portal/dashboard-captured.html and
+ * fixtures/portal/dashboard-timeout-captured.html exist after the user's
+ * headed login runs; auth.logoutLink and the dashboard slots below are
+ * VERIFIED from those files. Login-page slots remain UNVERIFIED (the login
+ * form is filled by the user directly, so no selector is needed yet).
+ */
+
+export type SelectorStatus = "UNVERIFIED" | "VERIFIED";
+
+export interface SelectorEntry {
+  /** Checklist slot name (docs/test-plan.md section 12). */
+  slot: string;
+  /** CSS selector copied from captured fixture HTML. null until verified. */
+  value: string | null;
+  status: SelectorStatus;
+  /** Provenance: which fixture file the value came from, verifier, date. */
+  provenance: string;
+}
+
+function unverified(slot: string, provenance: string): SelectorEntry {
+  return { slot, value: null, status: "UNVERIFIED", provenance };
+}
+
+export const selectors = {
+  /** Login page (CAS / Moodle) — fixtures/login.html not yet captured. */
+  login: {
+    // UNVERIFIED — awaiting specify/fixtures/login.html (auto-capture after the
+    // user's first headed login). Fill ONLY from that file.
+    form: unverified(
+      "SEL.login.form",
+      "awaiting specify/fixtures/login.html (auto-capture post-login); copy the value from that file only",
+    ),
+    usernameInput: unverified(
+      "SEL.login.usernameInput",
+      "awaiting specify/fixtures/login.html; copy the value from that file only",
+    ),
+    // The password field's SELECTOR may be recorded here, but the field's
+    // contents must never be read or logged (hard constraint 5).
+    passwordInput: unverified(
+      "SEL.login.passwordInput",
+      "awaiting specify/fixtures/login.html; selector only — never read or log the field's contents",
+    ),
+    submit: unverified(
+      "SEL.login.submit",
+      "awaiting specify/fixtures/login.html; copy the value from that file only",
+    ),
+    errorBanner: unverified(
+      "SEL.login.error",
+      "awaiting specify/fixtures/login.html; copy the value from that file only",
+    ),
+  },
+
+  /** Dashboard — fixtures/portal/dashboard-captured.html, captured 2026-11-24. */
+  dashboard: {
+    // VERIFIED 2026-11-24 by PM t24 from the real post-login capture
+    // (117145 bytes; <title> reads "My courses | Miva"; no login form;
+    // logout link present; 10 course/view.php links).
+    title: {
+      slot: "SEL.dashboard.title",
+      value: "title",
+      status: "VERIFIED",
+      provenance:
+        "fixtures/portal/dashboard-captured.html (real post-login HTML captured 2026-11-24 by login-once; <title> = My courses | Miva)",
+    } satisfies SelectorEntry,
+    marker: {
+      slot: "SEL.dashboard.marker",
+      value: "body.page-mycourses",
+      status: "VERIFIED",
+      provenance:
+        "fixtures/portal/dashboard-captured.html (2026-11-24): the body element carries class page-mycourses on the Moodle My-courses dashboard",
+    } satisfies SelectorEntry,
+    navLinks: {
+      slot: "SEL.dashboard.nav.*",
+      value: "nav.moremenu.navigation",
+      status: "VERIFIED",
+      provenance:
+        "fixtures/portal/dashboard-captured.html (2026-11-24): Moodle primary navigation element present in the capture",
+    } satisfies SelectorEntry,
+  },
+
+  /**
+   * Authenticated-state markers — VERIFIED against the real post-login HTML
+   * captured during the user's first headed login run (PM-verified 2026-11-24).
+   */
+  auth: {
+    logoutLink: {
+      slot: "auth.logoutLink",
+      value: "a[href*='login/logout.php']",
+      status: "VERIFIED",
+      provenance:
+        "fixtures/portal/dashboard-timeout-captured.html (real post-login HTML, 922213 bytes, verified by PM t24 on 2026-11-24); matches the logout anchor by href PATH only: the sesskey query value varies per session and must never be matched or logged",
+    } satisfies SelectorEntry,
+  },
+
+  /**
+   * LMS (Moodle, lms.miva.university) video-progress slots — M2.
+   *
+   * Discovery: fixtures/lms/*.html captured 2026-11-24 through the read path
+   * (scripts/m2-capture-fixtures.ts): my-courses-dashboard.html,
+   * course-361.html, week1-intro-video-page.html, course-overview-361.html.
+   * Each slot starts UNVERIFIED with a null value and may only be flipped to
+   * VERIFIED after its selector tokens are confirmed literally present in the
+   * named fixture and the selector matches elements in that fixture.
+   */
+  lms: {
+    courseLink: {
+      slot: "lms.courseLink",
+      value: "a[href*='course/view.php']",
+      status: "VERIFIED",
+      provenance:
+        "fixtures/lms/my-courses-dashboard.html, verified 2026-11-24: href token literally present (10 links, ids and names in link text); also matches on course-361.html",
+    } satisfies SelectorEntry,
+    courseHeading: {
+      slot: "lms.courseHeading",
+      value: ".page-header-headings",
+      status: "VERIFIED",
+      provenance:
+        "fixtures/lms/course-361.html, verified 2026-11-24: class token literally present; element text = MTH 101 - Elementary Mathematics I",
+    } satisfies SelectorEntry,
+    activityItem: {
+      slot: "lms.activityItem",
+      value: "li.activity",
+      status: "VERIFIED",
+      provenance:
+        "fixtures/lms/course-361.html, verified 2026-11-24: class token literally present (135 matches)",
+    } satisfies SelectorEntry,
+    activityName: {
+      slot: "lms.activityName",
+      value: ".instancename",
+      status: "VERIFIED",
+      provenance:
+        "fixtures/lms/course-361.html, verified 2026-11-24: class token literally present (135 matches); text contains an accesshide type suffix to strip",
+    } satisfies SelectorEntry,
+    activityLink: {
+      slot: "lms.activityLink",
+      value: "a[href*='/mod/']",
+      status: "VERIFIED",
+      provenance:
+        "fixtures/lms/course-361.html, verified 2026-11-24: href module paths literally present (mod/page x120, mod/url x72, mod/quiz x49, mod/forum x26, mod/feedback x4); the href module path is the activity type used by the PM Finding 2 rule",
+    } satisfies SelectorEntry,
+    // VERIFIED 2026-11-25 from an authenticated GET of MTH 101 page id 15634;
+    // the same content container is present in the 2026-11-24 M2 page capture.
+    pageContentBody: {
+      slot: "lms.pageContentBody",
+      value: "div[role='main'] .generalbox .no-overflow",
+      status: "VERIFIED",
+      provenance:
+        "fixtures/lms/week1-intro-video-page.html (captured 2026-11-24; content container tokens literally present), confirmed by authenticated GET of /mod/page/view.php?id=15634 on 2026-11-25 (1 matching body)",
+    } satisfies SelectorEntry,
+    // VERIFIED 2026-11-25 from authenticated page captures: anchor hrefs are
+    // present in the captured HTML; scoped to pageContentBody for document links.
+    pageContentLink: {
+      slot: "lms.pageContentLink",
+      value: "a[href]",
+      status: "VERIFIED",
+      provenance:
+        "authenticated GET of /mod/page/view.php?id=15634 on 2026-11-25; a[href] matches page anchors, and the verified pageContentBody has 1 match (no document anchors on this captured page)",
+    } satisfies SelectorEntry,
+    accesshideSuffix: {
+      slot: "lms.accesshideSuffix",
+      value: ".accesshide",
+      status: "VERIFIED",
+      provenance:
+        "fixtures/lms/course-361.html, verified 2026-11-24: class token literally present (118 matches)",
+    } satisfies SelectorEntry,
+    completedIndicator: {
+      slot: "lms.completedIndicator",
+      value: ".activity-completion-indicator.complete_icon",
+      status: "VERIFIED",
+      provenance:
+        "fixtures/lms/course-361.html, verified 2026-11-24: both class tokens literally present (4 matches, each consistent with the Done markers on the same activities)",
+    } satisfies SelectorEntry,
+    manualCompletionButton: {
+      slot: "lms.manualCompletionButton",
+      value: "button[data-action='toggle-manual-completion']",
+      status: "VERIFIED",
+      provenance:
+        "fixtures/lms/course-361.html, verified 2026-11-24: attribute tokens literally present (44 matches: data-toggletype manual:undo x2 = done, manual:mark-done x42 = not done)",
+    } satisfies SelectorEntry,
+    autoCompletionButton: {
+      slot: "lms.autoCompletionButton",
+      value: "[data-region='completionrequirements'] button[data-for='dropdowndialog_button']",
+      status: "VERIFIED",
+      provenance:
+        "fixtures/lms/course-361.html, verified 2026-11-24: attribute tokens literally present (72 matches: button text To do x70 = not done, Done x2 = done)",
+    } satisfies SelectorEntry,
+
+    /**
+     * My-courses overview AJAX — M8 discovery fix (verified 2026-11-30).
+     * The static dashboard HTML carries only a rolling 5-item "Recent"
+     * dropdown; the full course list is injected client-side by the
+     * theme_remui/blockmyoverview module via this Moodle core service. A
+     * READ-ONLY authenticated probe returned HTTP 200, error=false, 9 courses;
+     * the response (id/fullname/viewurl only) is captured in
+     * fixtures/lms/api-myoverview-enrolled-courses.json.
+     */
+    enrolledCoursesMethod: {
+      slot: "lms.enrolledCoursesMethod",
+      value: "core_course_get_enrolled_courses_by_timeline_classification",
+      status: "VERIFIED",
+      provenance:
+        "verified by an authenticated READ-ONLY POST to /lib/ajax/service.php on 2026-11-30 (HTTP 200, error=false, 9 courses with id/fullname/viewurl); the response is captured in fixtures/lms/api-myoverview-enrolled-courses.json; this is the Moodle core method the dashboard's own theme_remui/blockmyoverview module calls",
+    } satisfies SelectorEntry,
+    overviewDataKey: {
+      slot: "lms.overviewDataKey",
+      value: "data",
+      status: "VERIFIED",
+      provenance:
+        "fixtures/lms/api-myoverview-enrolled-courses.json, captured 2026-11-30: key 'data' literally present in the service result",
+    } satisfies SelectorEntry,
+    overviewCoursesKey: {
+      slot: "lms.overviewCoursesKey",
+      value: "data.courses",
+      status: "VERIFIED",
+      provenance:
+        "fixtures/lms/api-myoverview-enrolled-courses.json, captured 2026-11-30: key path data.courses literally present",
+    } satisfies SelectorEntry,
+    overviewCourseNameKey: {
+      slot: "lms.overviewCourseNameKey",
+      value: "data.courses[].fullname",
+      status: "VERIFIED",
+      provenance:
+        "fixtures/lms/api-myoverview-enrolled-courses.json, captured 2026-11-30: key path data.courses[].fullname literally present",
+    } satisfies SelectorEntry,
+    overviewCourseUrlKey: {
+      slot: "lms.overviewCourseUrlKey",
+      value: "data.courses[].viewurl",
+      status: "VERIFIED",
+      provenance:
+        "fixtures/lms/api-myoverview-enrolled-courses.json, captured 2026-11-30: key path data.courses[].viewurl literally present (absolute course/view.php URLs)",
+    } satisfies SelectorEntry,
+  },
+
+  /**
+   * SIS + exam-portal JSON field keys — M4 (PM M4 task 2026-11-24).
+   *
+   * Values are the literal JSON key paths as they appear in the named
+   * fixtures/sis/*.json captures (the SIS is a JSON API behind a Next.js SPA;
+   * there are no CSS selectors for it). Staged UNVERIFIED, flipped to VERIFIED
+   * only when the key path is literally present in the named fixture. Ticket
+   * item keys stay UNVERIFIED: the captured list is empty (total 0), so the
+   * item schema is not yet literally present anywhere.
+   */
+  sis: {
+    // Verified 2026-11-24 by scripts/m4-verify-keys.ts: key literally present in the named fixture.
+    studentId: { slot: "sis.studentId", value: "data.personal_details.id", status: "VERIFIED", provenance: "fixtures/sis/api-student-get.json, verified 2026-11-24: key literally present (UUID; also the student_id query value proven by fixtures/sis/api-enrolled-courses-v2.json)" } satisfies SelectorEntry,
+    studentProfileUserId: { slot: "sis.studentProfileUserId", value: "data.student_profile.user_id", status: "VERIFIED", provenance: "fixtures/sis/api-student-get.json, verified 2026-11-24: key literally present (the student_id value the service-request POST bodies use)" } satisfies SelectorEntry,
+
+    // M5 letter-request create body (POST student/letter-requests). Every key
+    // below is literally present in the body construction and POST call site in
+    // fixtures/sis/scripts/_next_static_chunks_1-j4yf_7fp5dv.js.txt (the
+    // services-page chunk), verified 2026-11-24. The same fixture carries the
+    // form validation rules and the option vocabularies (letter_type t6,
+    // request_type t3, purposes t8, t5="other", delivery default "digital_copy",
+    // mode derivation literals), which prepare-ticket.ts treats as the only
+    // allowed values.
+    letterLearnerId: { slot: "sis.letterLearnerId", value: "learner_id", status: "VERIFIED", provenance: "fixtures/sis/scripts/_next_static_chunks_1-j4yf_7fp5dv.js.txt, verified 2026-11-24: key literally present in the letter request body" } satisfies SelectorEntry,
+    letterStudentId: { slot: "sis.letterStudentId", value: "student_id", status: "VERIFIED", provenance: "fixtures/sis/scripts/_next_static_chunks_1-j4yf_7fp5dv.js.txt, verified 2026-11-24: key literally present in the letter request body" } satisfies SelectorEntry,
+    letterType: { slot: "sis.letterType", value: "letter_type", status: "VERIFIED", provenance: "fixtures/sis/scripts/_next_static_chunks_1-j4yf_7fp5dv.js.txt, verified 2026-11-24: key literally present in the letter request body" } satisfies SelectorEntry,
+    letterRequestType: { slot: "sis.letterRequestType", value: "request_type", status: "VERIFIED", provenance: "fixtures/sis/scripts/_next_static_chunks_1-j4yf_7fp5dv.js.txt, verified 2026-11-24: key literally present in the letter request body" } satisfies SelectorEntry,
+    letterPurposes: { slot: "sis.letterPurposes", value: "purposes", status: "VERIFIED", provenance: "fixtures/sis/scripts/_next_static_chunks_1-j4yf_7fp5dv.js.txt, verified 2026-11-24: key literally present in the letter request body" } satisfies SelectorEntry,
+    letterRecipientEmail: { slot: "sis.letterRecipientEmail", value: "recipient_email", status: "VERIFIED", provenance: "fixtures/sis/scripts/_next_static_chunks_1-j4yf_7fp5dv.js.txt, verified 2026-11-24: key literally present in the letter request body" } satisfies SelectorEntry,
+    letterDeliveryMode: { slot: "sis.letterDeliveryMode", value: "delivery_mode", status: "VERIFIED", provenance: "fixtures/sis/scripts/_next_static_chunks_1-j4yf_7fp5dv.js.txt, verified 2026-11-24: key literally present in the letter request body" } satisfies SelectorEntry,
+    letterModeOfDelivery: { slot: "sis.letterModeOfDelivery", value: "mode_of_delivery", status: "VERIFIED", provenance: "fixtures/sis/scripts/_next_static_chunks_1-j4yf_7fp5dv.js.txt, verified 2026-11-24: key literally present in the letter request body" } satisfies SelectorEntry,
+    letterPurposeOther: { slot: "sis.letterPurposeOther", value: "purpose_other", status: "VERIFIED", provenance: "fixtures/sis/scripts/_next_static_chunks_1-j4yf_7fp5dv.js.txt, verified 2026-11-24: key literally present (conditional field)" } satisfies SelectorEntry,
+    letterAdditionalInformation: { slot: "sis.letterAdditionalInformation", value: "additional_information", status: "VERIFIED", provenance: "fixtures/sis/scripts/_next_static_chunks_1-j4yf_7fp5dv.js.txt, verified 2026-11-24: key literally present (conditional field)" } satisfies SelectorEntry,
+
+    courseCode: { slot: "sis.courseCode", value: "data[].programme_levels[].semesters[].courses[].course_code", status: "VERIFIED", provenance: "fixtures/sis/api-enrolled-courses-v2.json, verified 2026-11-24: key literally present" } satisfies SelectorEntry,
+    courseTitle: { slot: "sis.courseTitle", value: "data[].programme_levels[].semesters[].courses[].course_name", status: "VERIFIED", provenance: "fixtures/sis/api-enrolled-courses-v2.json, verified 2026-11-24: key literally present" } satisfies SelectorEntry,
+    courseCreditUnit: { slot: "sis.courseCreditUnit", value: "data[].programme_levels[].semesters[].courses[].credit_unit", status: "VERIFIED", provenance: "fixtures/sis/api-enrolled-courses-v2.json, verified 2026-11-24: key literally present" } satisfies SelectorEntry,
+    courseStatus: { slot: "sis.courseStatus", value: "data[].programme_levels[].semesters[].courses[].status", status: "VERIFIED", provenance: "fixtures/sis/api-enrolled-courses-v2.json, verified 2026-11-24: key literally present" } satisfies SelectorEntry,
+    courseGroupType: { slot: "sis.courseGroupType", value: "data[].programme_levels[].semesters[].courses[].group_type", status: "VERIFIED", provenance: "fixtures/sis/api-enrolled-courses-v2.json, verified 2026-11-24: key literally present" } satisfies SelectorEntry,
+    courseRetake: { slot: "sis.courseRetake", value: "data[].programme_levels[].semesters[].courses[].retake_required", status: "VERIFIED", provenance: "fixtures/sis/api-enrolled-courses-v2.json, verified 2026-11-24: key literally present" } satisfies SelectorEntry,
+    semesterName: { slot: "sis.semesterName", value: "data[].programme_levels[].semesters[].semester_name", status: "VERIFIED", provenance: "fixtures/sis/api-enrolled-courses-v2.json, verified 2026-11-24: key literally present" } satisfies SelectorEntry,
+    semesterStatus: { slot: "sis.semesterStatus", value: "data[].programme_levels[].semesters[].semester_status", status: "VERIFIED", provenance: "fixtures/sis/api-enrolled-courses-v2.json, verified 2026-11-24: key literally present" } satisfies SelectorEntry,
+    level: { slot: "sis.level", value: "data[].programme_levels[].level", status: "VERIFIED", provenance: "fixtures/sis/api-enrolled-courses-v2.json, verified 2026-11-24: key literally present" } satisfies SelectorEntry,
+    programmeName: { slot: "sis.programmeName", value: "data[].programme_name", status: "VERIFIED", provenance: "fixtures/sis/api-enrolled-courses-v2.json, verified 2026-11-24: key literally present" } satisfies SelectorEntry,
+    facultyName: { slot: "sis.facultyName", value: "data[].faculty_name", status: "VERIFIED", provenance: "fixtures/sis/api-enrolled-courses-v2.json, verified 2026-11-24: key literally present" } satisfies SelectorEntry,
+    currentSemester: { slot: "sis.currentSemester", value: "data[].current_semester.name", status: "VERIFIED", provenance: "fixtures/sis/api-enrolled-courses-v2.json, verified 2026-11-24: key literally present" } satisfies SelectorEntry,
+
+    examId: { slot: "sis.examId", value: "data.data[].id", status: "VERIFIED", provenance: "fixtures/sis/api-exams-upcoming.json + fixtures/sis/api-exams-past.json, verified 2026-11-24: key literally present" } satisfies SelectorEntry,
+    examTitle: { slot: "sis.examTitle", value: "data.data[].title", status: "VERIFIED", provenance: "fixtures/sis/api-exams-upcoming.json + fixtures/sis/api-exams-past.json, verified 2026-11-24: key literally present" } satisfies SelectorEntry,
+    examDate: { slot: "sis.examDate", value: "data.data[].date", status: "VERIFIED", provenance: "fixtures/sis/api-exams-upcoming.json + fixtures/sis/api-exams-past.json, verified 2026-11-24: key literally present" } satisfies SelectorEntry,
+    examTiming: { slot: "sis.examTiming", value: "data.data[].timing", status: "VERIFIED", provenance: "fixtures/sis/api-exams-upcoming.json + fixtures/sis/api-exams-past.json, verified 2026-11-24: key literally present" } satisfies SelectorEntry,
+    examSitting: { slot: "sis.examSitting", value: "data.data[].sitting", status: "VERIFIED", provenance: "fixtures/sis/api-exams-upcoming.json + fixtures/sis/api-exams-past.json, verified 2026-11-24: key literally present" } satisfies SelectorEntry,
+    examDuration: { slot: "sis.examDuration", value: "data.data[].duration", status: "VERIFIED", provenance: "fixtures/sis/api-exams-upcoming.json + fixtures/sis/api-exams-past.json, verified 2026-11-24: key literally present" } satisfies SelectorEntry,
+    examWindowStart: { slot: "sis.examWindowStart", value: "data.data[].duration_window_start_date", status: "VERIFIED", provenance: "fixtures/sis/api-exams-upcoming.json + fixtures/sis/api-exams-past.json, verified 2026-11-24: key literally present" } satisfies SelectorEntry,
+    examWindowEnd: { slot: "sis.examWindowEnd", value: "data.data[].duration_window_end_date", status: "VERIFIED", provenance: "fixtures/sis/api-exams-upcoming.json + fixtures/sis/api-exams-past.json, verified 2026-11-24: key literally present" } satisfies SelectorEntry,
+    examStatus: { slot: "sis.examStatus", value: "data.data[].status", status: "VERIFIED", provenance: "fixtures/sis/api-exams-upcoming.json + fixtures/sis/api-exams-past.json, verified 2026-11-24: key literally present" } satisfies SelectorEntry,
+    examTaken: { slot: "sis.examTaken", value: "data.data[].taken", status: "VERIFIED", provenance: "fixtures/sis/api-exams-upcoming.json + fixtures/sis/api-exams-past.json, verified 2026-11-24: key literally present" } satisfies SelectorEntry,
+    examType: { slot: "sis.examType", value: "data.data[].exam_type", status: "VERIFIED", provenance: "fixtures/sis/api-exams-upcoming.json + fixtures/sis/api-exams-past.json, verified 2026-11-24: key literally present" } satisfies SelectorEntry,
+    examPublishAt: { slot: "sis.examPublishAt", value: "data.data[].publish_at", status: "VERIFIED", provenance: "fixtures/sis/api-exams-upcoming.json + fixtures/sis/api-exams-past.json, verified 2026-11-24: key literally present" } satisfies SelectorEntry,
+    examCourseName: { slot: "sis.examCourseName", value: "data.data[].course.name", status: "VERIFIED", provenance: "fixtures/sis/api-exams-upcoming.json + fixtures/sis/api-exams-past.json, verified 2026-11-24: key literally present" } satisfies SelectorEntry,
+    // Nullable-string wrapper (Go sql.NullString style) used by the upcoming
+    // endpoint for course.name — literally present in fixtures/sis/api-exams-upcoming.json
+    // as {"String": "...", "Valid": true}; the past endpoint returns a plain string.
+    nullableStringValue: { slot: "sis.nullableStringValue", value: "data.data[].course.name.String", status: "VERIFIED", provenance: "fixtures/sis/api-exams-upcoming.json, verified 2026-11-24: key literally present" } satisfies SelectorEntry,
+    nullableStringValid: { slot: "sis.nullableStringValid", value: "data.data[].course.name.Valid", status: "VERIFIED", provenance: "fixtures/sis/api-exams-upcoming.json, verified 2026-11-24: key literally present" } satisfies SelectorEntry,
+    examEligible: { slot: "sis.examEligible", value: "data.data[].is_eligible", status: "VERIFIED", provenance: "fixtures/sis/api-exams-upcoming.json + fixtures/sis/api-exams-past.json, verified 2026-11-24: key literally present" } satisfies SelectorEntry,
+
+    examInProgress: { slot: "sis.examInProgress", value: "data.in_progress", status: "VERIFIED", provenance: "fixtures/sis/api-exam-detail.json, verified 2026-11-24: key literally present" } satisfies SelectorEntry,
+    examTimeExpired: { slot: "sis.examTimeExpired", value: "data.time_has_expired", status: "VERIFIED", provenance: "fixtures/sis/api-exam-detail.json, verified 2026-11-24: key literally present" } satisfies SelectorEntry,
+    examDescription: { slot: "sis.examDescription", value: "data.description", status: "VERIFIED", provenance: "fixtures/sis/api-exam-detail.json, verified 2026-11-24: key literally present" } satisfies SelectorEntry,
+
+    centreStatus: { slot: "sis.centreStatus", value: "data.status", status: "VERIFIED", provenance: "fixtures/sis/api-exam-selected-centre.json, verified 2026-11-24: key literally present" } satisfies SelectorEntry,
+    centreMessage: { slot: "sis.centreMessage", value: "data.message", status: "VERIFIED", provenance: "fixtures/sis/api-exam-selected-centre.json, verified 2026-11-24: key literally present" } satisfies SelectorEntry,
+
+    ticketTotal: { slot: "sis.ticketTotal", value: "data.total", status: "VERIFIED", provenance: "fixtures/sis/api-service-fee-requests.json, verified 2026-11-24: key literally present" } satisfies SelectorEntry,
+    ticketItems: { slot: "sis.ticketItems", value: "data.data", status: "VERIFIED", provenance: "fixtures/sis/api-service-fee-requests.json, verified 2026-11-24: key literally present (empty array in this capture)" } satisfies SelectorEntry,
+    // UNVERIFIED: the captured list is empty (total 0), so no item key is
+    // literally present in any fixture yet. Tools read these best-effort and
+    // print "unknown" when the key is absent from live data (never guessed).
+    ticketItemId: { slot: "sis.ticketItemId", value: "data.data[].id", status: "UNVERIFIED", provenance: "fixture list is empty (fixtures/sis/api-service-fee-requests.json); verify on first non-empty capture" } satisfies SelectorEntry,
+    ticketSubject: { slot: "sis.ticketSubject", value: "data.data[].subject", status: "UNVERIFIED", provenance: "fixture list is empty (fixtures/sis/api-service-fee-requests.json); verify on first non-empty capture" } satisfies SelectorEntry,
+    ticketStatus: { slot: "sis.ticketStatus", value: "data.data[].status", status: "UNVERIFIED", provenance: "fixture list is empty (fixtures/sis/api-service-fee-requests.json); verify on first non-empty capture" } satisfies SelectorEntry,
+    ticketCreatedAt: { slot: "sis.ticketCreatedAt", value: "data.data[].created_at", status: "UNVERIFIED", provenance: "fixture list is empty (fixtures/sis/api-service-fee-requests.json); verify on first non-empty capture" } satisfies SelectorEntry,
+    ticketUpdatedAt: { slot: "sis.ticketUpdatedAt", value: "data.data[].updated_at", status: "UNVERIFIED", provenance: "fixture list is empty (fixtures/sis/api-service-fee-requests.json); verify on first non-empty capture" } satisfies SelectorEntry,
+  },
+
+  /** Document-level elements defined by the HTML standard, not page design. */
+  doc: {
+    title: {
+      slot: "doc.title",
+      value: "title",
+      status: "VERIFIED",
+      provenance:
+        "HTML Standard — <title> is a document-level element, not page-specific. Verified by MiMo 2026-11-24.",
+    } satisfies SelectorEntry,
+  },
+};
+
+const ALL: SelectorEntry[] = [
+  ...Object.values(selectors.login),
+  ...Object.values(selectors.dashboard),
+  ...Object.values(selectors.auth),
+  ...Object.values(selectors.lms),
+  ...Object.values(selectors.sis),
+  selectors.doc.title,
+];
+
+/** Look up a slot by name, e.g. entryFor("SEL.dashboard.title"). */
+export function entryFor(slot: string): SelectorEntry | undefined {
+  return ALL.find((e) => e.slot === slot);
+}
+
+/** Runtime guard: refuse UNVERIFIED/null selectors — never invent one at runtime. */
+export function requireSelector(slot: string): string {
+  const e = entryFor(slot);
+  if (!e) {
+    throw new Error(
+      `Unknown selector slot "${slot}". Add it to src/selectors.ts with provenance first.`,
+    );
+  }
+  if (e.status !== "VERIFIED" || !e.value) {
+    throw new Error(
+      `Selector slot "${slot}" is ${e.status} (no verified value yet).\n` +
+        `Provenance: ${e.provenance}\n` +
+        `Copy the selector from the captured fixture HTML only — never invent one (docs/test-plan.md section 12).`,
+    );
+  }
+  return e.value;
+}
+
+/**
+ * JSON field key for a sis slot: the LEAF property name (the full key path is
+ * documented in the entry's provenance). Refuses UNVERIFIED keys — required
+ * structure must be fixture-verified before any tool may read it.
+ */
+export function requireKey(slot: string): string {
+  const path = requireSelector(slot);
+  return path.split(".").pop() ?? path;
+}
+
+/**
+ * Best-effort key for fields that cannot be fixture-verified yet (e.g. ticket
+ * item keys while the captured list is empty). Returns the leaf key name even
+ * when the entry is UNVERIFIED; callers MUST print "unknown" when the key is
+ * absent from live data — never a guessed value.
+ */
+export function optionalKey(slot: string): string {
+  const e = entryFor(slot);
+  if (!e || !e.value) {
+    throw new Error(`Unknown selector slot "${slot}". Add it to src/selectors.ts with provenance first.`);
+  }
+  return e.value.split(".").pop() ?? e.value;
+}
